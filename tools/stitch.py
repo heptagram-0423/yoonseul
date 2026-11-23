@@ -1,0 +1,60 @@
+"""Join a ChatGPT 'canvas fill' frame to the frame it continues.
+
+The new frame is first remapped to the reference frame's colour palette, so its sky
+and materials match. Then it is aligned on the shared edge and cut along the
+lowest-difference path (no blending, so pixel art stays crisp).
+
+usage: python tools/stitch.py NEW.png REF.png left|right OUT.png
+  left  = NEW sits to the LEFT of REF (REF's left edge was on NEW's canvas)
+  right = NEW sits to the RIGHT of REF
+"""
+import sys
+import numpy as np
+from PIL import Image
+
+new_p, ref_p, side, out_p = sys.argv[1:5]
+R = Image.open(ref_p).convert('RGB')
+W, H = R.size
+N = Image.open(new_p).convert('RGB').resize((W, H), Image.NEAREST)
+
+# palette: 120 colours from the reference + 8 from the new frame's own foliage/odd hues
+kp = R.quantize(120, method=Image.Quantize.MEDIANCUT).getpalette()[:360]
+extra = N.quantize(8).getpalette()[:24]
+pal = Image.new('P', (1, 1)); pal.putpalette(kp + extra + [0] * (768 - len(kp) - len(extra)))
+n = np.asarray(N.quantize(palette=pal, dither=Image.Dither.NONE).convert('RGB')).astype(float)
+r = np.asarray(R).astype(float)
+if side == 'right':  # mirror so the code below always handles "new on the left"
+    n, r = n[:, ::-1], r[:, ::-1]
+
+# 1) align: find where REF's x=0 sits inside NEW, using horizontal gradients
+g = lambda a: np.abs(np.diff(a.mean(2), axis=1))
+gn, gr = g(n), g(r)
+best = None
+for off in range(int(W * 0.55), int(W * 0.85), 2):
+    w = W - 1 - off
+    for dy in range(-12, 13, 2):
+        d = np.abs(gn[100 + dy:H - 24 + dy, off:off + w] - gr[100:H - 24, :w]).mean()
+        if best is None or d < best[0]:
+            best = (d, off, dy)
+_, off, dy = best
+n = np.roll(n, -dy, axis=0)
+
+# 2) lowest-difference vertical seam through the overlap
+ov = W - off
+E = np.abs(n[:, off:] - r[:, :ov]).sum(2)
+E[:, :20] += 1e4; E[:, -20:] += 1e4
+C = E.copy(); B = np.zeros(E.shape, int)
+for y in range(1, H):
+    st = np.vstack([np.r_[np.inf, C[y - 1, :-1]], C[y - 1], np.r_[C[y - 1, 1:], np.inf]])
+    a = st.argmin(0); C[y] += st.min(0); B[y] = np.arange(ov) + a - 1
+x = int(C[-1].argmin()); path = [0] * H
+for y in range(H - 1, -1, -1):
+    path[y] = x; x = B[y, x]
+
+P = np.zeros((H, off + W, 3)); P[:, off:] = r
+for y in range(H):
+    P[y, :off + path[y]] = n[y, :off + path[y]]
+if side == 'right':
+    P = P[:, ::-1]
+Image.fromarray(P.astype('uint8')).save(out_p)
+print(f'joined: offset {off}px, dy {dy}, seam error {E[np.arange(H), path].mean():.1f}, size {P.shape[1]}x{H}')
