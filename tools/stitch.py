@@ -17,11 +17,22 @@ R = Image.open(ref_p).convert('RGB')
 W, H = R.size
 N = Image.open(new_p).convert('RGB').resize((W, H), Image.NEAREST)
 
-# palette: 120 colours from the reference + 8 from the new frame's own foliage/odd hues
+# palette: 120 colours from the reference, plus up to 24 colours for things the
+# reference does not have (ivy, police-box blue...). Those come only from pixels
+# that the reference palette maps badly, so the sky and shared materials still snap
+# to the reference.
+def remap(img, flat):
+    pal = Image.new('P', (1, 1)); pal.putpalette(flat + [0] * (768 - len(flat)))
+    return np.asarray(img.quantize(palette=pal, dither=Image.Dither.NONE).convert('RGB')).astype(float)
 kp = R.quantize(120, method=Image.Quantize.MEDIANCUT).getpalette()[:360]
-extra = N.quantize(8).getpalette()[:24]
-pal = Image.new('P', (1, 1)); pal.putpalette(kp + extra + [0] * (768 - len(kp) - len(extra)))
-n = np.asarray(N.quantize(palette=pal, dither=Image.Dither.NONE).convert('RGB')).astype(float)
+src = np.asarray(N).astype(float)
+err = np.abs(remap(N, kp) - src).sum(2)
+bad = src[err > 60].astype('uint8')
+extra = []
+if len(bad) > 200:
+    strip = Image.fromarray(bad.reshape(1, -1, 3))
+    extra = strip.quantize(24, method=Image.Quantize.MEDIANCUT).getpalette()[:72]
+n = remap(N, kp + extra)
 r = np.asarray(R).astype(float)
 if side == 'right':  # mirror so the code below always handles "new on the left"
     n, r = n[:, ::-1], r[:, ::-1]
