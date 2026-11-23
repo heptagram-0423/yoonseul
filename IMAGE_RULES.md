@@ -122,7 +122,7 @@ any text, letters, words, numbers, signage copy, watermark, signature, logo,
 UI elements, speech bubbles, borders, frames
 ```
 
-**텍스트를 금지하는 이유**: 간판 글씨("윤슬세탁소", "봉순반찬")는 이미지 안에
+**텍스트를 금지하는 이유**: 간판 글씨("서하세탁소", "밥도둑반찬")는 이미지 안에
 그려 넣지 않는다. 한글이 깨져서 나오고, 수정도 불가능하고, 다국어 대응도 막힌다.
 **글자는 전부 HTML/CSS 레이어로 이미지 위에 올린다.** 간판이 필요하면
 "빈 간판 판(blank signboard panel)"만 그리게 하고 글씨는 코드로 얹는다.
@@ -152,7 +152,7 @@ assets/
 | --- | --- | --- |
 | 오봉순 (78) | `bongsun.png` | 옆집 반찬가게 할머니, 동네 소식통 |
 | 민도윤 (10) | `doyun.png` | 봉순의 손주, 구슬치기 대장이 되고 싶다 |
-| 한여름 | `yeoreum.png` | 여름꽃집 사장, 조용하고 친절, 한여름에도 긴 소매 |
+| 한여름 | `yeoreum.png` | 들꽃집 사장, 조용하고 친절, 한여름에도 긴 소매 |
 | 박상철 | `sangchul.png` | 등명시장, 이 골목 출신 |
 
 ---
