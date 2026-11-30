@@ -53,11 +53,21 @@ n = np.roll(n, -dy, axis=0)
 # 2) lowest-difference vertical seam through the overlap
 ov = W - off
 E = np.abs(n[:, off:] - r[:, :ov]).sum(2)
+# a dark line (pavement joint, outline) that only one side has would end abruptly at
+# the seam, so make crossing such a line very expensive
+dark = lambda a: (a.mean(2) < 120).astype(float)
+M = np.abs(dark(n[:, off:]) - dark(r[:, :ov]))
+# widen it sideways too, or the seam slides along the line and keeps it on one side
+# for some rows and drops it for others
+M = np.maximum.reduce([np.roll(M, k, axis=1) for k in range(-6, 7)])
+E += 3000 * M
 E[:, :20] += 1e4; E[:, -20:] += 1e4
-C = E.copy(); B = np.zeros(E.shape, int)
+C = E.copy(); B = np.zeros(E.shape, int); S = 3
 for y in range(1, H):
-    st = np.vstack([np.r_[np.inf, C[y - 1, :-1]], C[y - 1], np.r_[C[y - 1, 1:], np.inf]])
-    a = st.argmin(0); C[y] += st.min(0); B[y] = np.arange(ov) + a - 1
+    # the seam may shift up to 3 px per row, so it can get around a line quickly
+    st = np.vstack([np.r_[np.full(k, np.inf), C[y - 1, :ov - k]] if k > 0 else
+                    np.r_[C[y - 1, -k:], np.full(-k, np.inf)] for k in range(-S, S + 1)])
+    a = st.argmin(0); C[y] += st.min(0); B[y] = np.arange(ov) - (a - S)
 x = int(C[-1].argmin()); path = [0] * H
 for y in range(H - 1, -1, -1):
     path[y] = x; x = B[y, x]
