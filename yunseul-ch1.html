@@ -1590,11 +1590,11 @@ function dropoffSteps(){
     CAST(),
     N("점심 무렵. 교복 차림의 여학생이 종이가방을 끌어안고 뛰어 들어온다."),
     CAST("수아"),
-    Y("수아","언니! 이거 내일 아침까지 될까요? 체육대회 때 흙탕물에 넘어져서…… 엄마한테 들키면 저 죽어요.","o","학생"),
-    N("종이가방 안에는 남색 교복 재킷. 소매랑 밑단에 흙이 말라붙었다."),
+    Y("수아","언니! 이거 내일 아침까지 될까요? 매점에서 떡볶이 먹다가 국물을 쏟았어요…… 엄마한테 들키면 저 죽어요.","o","학생"),
+    N("종이가방 안에는 남색 교복 재킷. 소매랑 앞자락에 빨간 떡볶이 국물이 말라붙었다."),
     CHOICE([
       {label:"\"내일 아침 등교 전에 와.\"",then:[Y("수아","진짜요? 언니 완전 은인이에요!","smile","학생")]},
-      {label:"\"흙은 잘 빠지니까 걱정 마.\"",then:[Y("수아","다행이다…… 내일 아침에 올게요!","smile","학생")]}
+      {label:"\"떡볶이 국물은 금방 빠져. 걱정 마.\"",then:[Y("수아","다행이다…… 내일 아침에 올게요!","smile","학생")]}
     ]),
     Y("수아","이수아예요! 2학년 3반!","smile","학생"),
     CAST(),
@@ -2186,7 +2186,7 @@ function washerRun(){
     N("빨래 바구니를 세탁기 옆에 내려놓는다. 선반 위에 이모 글씨 메모가 붙어 있다."),
     {t:"mini",kind:"wash"},
     SKIP("빨래 끝"),
-    ()=>S.washBad?M("……저고리 천이 좀 뻣뻣해진 것 같은데. 괜찮겠지?"):M("흙탕물 자국도 싹 빠졌고, 저고리도 보들보들하다."),
+    ()=>S.washBad?M("……저고리 천이 좀 뻣뻣해진 것 같은데. 괜찮겠지?"):M("떡볶이 국물 자국도 싹 빠졌고, 저고리도 보들보들하다."),
     DO(()=>{S.washed=true;}),
     M("이제 다리미대에서 다리자.")];
 }
@@ -3116,7 +3116,7 @@ function tagArt(s,no){ return `<g transform="translate(${10*s} ${2*s}) rotate(8)
 function foldedArt(id,x,y,s){
   const C=CLOTHES[id], I=IMG_ITEM[C.img];
   if(I&&I.folded) return `<image href="${I.folded}" x="${x-60*s}" y="${y-50*s}" width="${120*s}" height="${100*s}"/>`;
-  const dirt=C.img==="blazer"&&!(S.washedSet||[]).includes(id)?`<path d="M${x-40*s} ${y+6*s} q12 -6 22 4 q-8 12 -22 6Z" fill="#7A5A36" opacity=".8"/>`:"";
+  const dirt=C.img==="blazer"&&!(S.washedSet||[]).includes(id)?`<path d="M${x-40*s} ${y+6*s} q12 -6 22 4 q-8 12 -22 6Z" fill="#B8432A" opacity=".8"/>`:"";
   const collar=C.img==="jeogori"?`<path d="M${x-20*s} ${y-26*s} L${x} ${y} L${x+20*s} ${y-26*s}" fill="none" stroke="#F8F4EA" stroke-width="${6*s}"/><path d="M${x} ${y} q-14 8 -22 22 M${x} ${y} q10 10 12 24" stroke="#C8436A" stroke-width="${4*s}" fill="none"/>`
     :C.img==="shirt"?`<path d="M${x-16*s} ${y-26*s} L${x} ${y-10*s} L${x+16*s} ${y-26*s}" fill="#fff" stroke="${OLx}" stroke-width="${1.5*s}"/><path d="M${x} ${y-10*s} L${x} ${y+24*s}" stroke="${C.d}" stroke-width="${1.5*s}"/>`
     :`<path d="M${x-18*s} ${y-26*s} L${x-4*s} ${y+10*s} L${x-22*s} ${y-6*s}Z M${x+18*s} ${y-26*s} L${x+4*s} ${y+10*s} L${x+22*s} ${y-6*s}Z" fill="${C.d}"/><circle cx="${x+6*s}" cy="${y+16*s}" r="${3.5*s}" fill="#D9B45A"/>`;
