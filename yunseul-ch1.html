@@ -14,7 +14,7 @@
 <title>윤슬세탁소 1장</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;600&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Pen+Script&display=swap">
 <style>
 :root{
   --ground:#E7ECEA; --surface:#FBFAF5; --surface-2:#F1F2EE; --ink:#1D2B2F; --muted:#5A6A6D; --line:#CBD3D1;
@@ -25,6 +25,8 @@
   --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-hand:"Nanum Pen Script","Gowun Batang",cursive;
   --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --f-say:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-read:"Gowun Dodum","Apple SD Gothic Neo",sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -416,6 +418,12 @@ details.day summary span:first-child{flex:1}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--mono-ink:#A9C4F0}}
 :root[data-theme="dark"]{--mono-ink:#A9C4F0}
 .box.mono .txt{font-family:var(--f-hand);font-size:27px;line-height:1.35;color:var(--mono-ink);font-style:normal}
+.box.say .txt{font-family:var(--f-say);font-weight:500;letter-spacing:-.005em}
+.box.read .txt{font-family:var(--f-read)}
+.box.read.letter .txt{font-family:var(--f-read)}
+.box.mono{background:rgba(251,250,245,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-color:rgba(203,211,209,.6);box-shadow:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .box.mono{background:rgba(26,35,38,.5);border-color:rgba(52,68,71,.6)}}
+:root[data-theme="dark"] .box.mono{background:rgba(26,35,38,.5);border-color:rgba(52,68,71,.6)}
 .back-row .x.mono{font-family:var(--f-hand);font-size:21px;line-height:1.3;color:var(--mono-ink)}
 .cast{z-index:1}
 .hot{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none}
@@ -3023,15 +3031,15 @@ function run(){
       case "save": saveGame(s.cp); continue;
       case "goto": queue=resolve(()=>enterHook(s.loc)).concat([GO(s.loc)],queue); continue;
       case "newday": startDay(s.day); return;
-      case "narr": mode="line"; drawCast(null); showBox("narr","",s.x); log("",s.x,"narr"); return;
-      case "mono": mode="line"; drawCast(null); showBox("mono","",s.x); log("",s.x,"mono"); return;
-      case "sys": mode="line"; showBox("sys","",s.x); log("",s.x,"sys"); return;
+      case "narr": mode="line"; drawCast(null); lastLine=s; showBox("narr","",s.x); if(!s.nolog)log("",s.x,"narr"); return;
+      case "mono": mode="line"; drawCast(null); lastLine=s; showBox("mono","",s.x); if(!s.nolog)log("",s.x,"mono"); return;
+      case "sys": mode="line"; lastLine=s; showBox("sys","",s.x); if(!s.nolog)log("",s.x,"sys"); return;
       case "quote": addQuote(s.id); continue;
-      case "say": if(s.who!=="서하")talkWith.add(s.as||s.who); mode="line"; if(s.e)emo[s.who]=s.e; drawCast(cast.includes(s.who)?s.who:null); showBox("say",s.as||s.who,s.x); log(s.as||s.who,s.x,"say"); return;
+      case "say": if(s.who!=="서하")talkWith.add(s.as||s.who); mode="line"; if(s.e)emo[s.who]=s.e; drawCast(cast.includes(s.who)?s.who:null); lastLine=s; showBox("say",s.as||s.who,s.x); if(!s.nolog)log(s.as||s.who,s.x,"say"); return;
       case "choice": showChoice(s); return;
       case "menu": showMenu(s.id); return;
       case "doc": { addItem(s.id,false); const it=ITEMS[s.id]; const lines=typeof it.read==="function"?it.read():(it.read||[]); queue=lines.map(l=>({t:"read",name:l[0],x:l[1],style:l[2]})).concat(queue); continue; }
-      case "read": mode="line"; drawCast(null); showBox("read "+s.style,s.name,s.x); log(s.name,s.x,"read"); return;
+      case "read": mode="line"; drawCast(null); lastLine=s; showBox("read "+s.style,s.name,s.x); if(!s.nolog)log(s.name,s.x,"read"); return;
       case "mini": startMini(s); return;
       case "card": { if(S.got.has(s.id))continue; S.got.add(s.id); S.cardDay[s.id]=S.day; if(s.id==="glass")S.glass=true; newItems=true; updateCount(); log("",`단서 카드 획득 · ${cardOf(s.id).nm}`,"sys");
         const C=curCase(); if(C.core.includes(s.id)&&coreCount()===C.core.length&&C.phases.includes(S.phase)) queue.unshift(M("단서가 다 모였다. 수첩에 정리해 보자."));
@@ -3443,6 +3451,7 @@ function startDay(day){
 function showChoice(s){
   mode="choice"; $("more").hidden=true;
   const box=$("choices"); box.innerHTML=""; box.hidden=false;
+  curChoice=s;
   choiceHint=s.hint?(typeof s.hint==="function"?s.hint():s.hint):null;
   if(choiceHint){ const t=document.createElement("button"); t.className="think"; t.type="button"; t.textContent="💭 잠깐, 생각해 보자";
     t.addEventListener("click",e=>{ e.stopPropagation(); hint(); }); box.appendChild(t); }
@@ -3568,12 +3577,17 @@ $("scene").addEventListener("pointerdown",e=>{ if($("dark").hidden)return; const
 
 /* ---------- objectives & hints ---------- */
 const LOCNAME={street:"가게 앞",counter:"카운터",workshop:"작업장",alley:"골목",storage:"창고",homeroad:"집으로 가는 길",housefront:"이모 집 앞",living:"거실",kitchen:"주방",bath:"화장실",myroom:"내 방",auntroom:"이모 방",bigroad:"큰길"};
-let choiceHint=null;
+let choiceHint=null, curChoice=null, lastLine=null;
+/* hints are 서하's thoughts, shown in the (translucent) monologue box */
 function hint(){
-  if(!S||mode!=="choice"||!choiceHint||!$("choices").querySelector(".think")){ toast("(지금은 딱히 떠오르는 게 없다.)"); return; }
-  const box=$("choices"), t=box.querySelector(".think"); if(!t)return;
-  const d=document.createElement("div"); d.className="think-txt"; d.textContent="("+choiceHint+")";
-  t.replaceWith(d); log("",choiceHint,"sys");
+  if(!S){ return; }
+  if(mode==="choice"&&curChoice&&choiceHint){
+    $("choices").hidden=true; queue=[M(choiceHint),Object.assign({},curChoice,{used:true})].concat(queue); mode="line"; run(); return; }
+  const none=M("지금은 딱히 떠오르는 게 없다.");
+  if(mode==="explore"){ leaveExplore(); setFit("slice"); emo={}; setCast([]); queue=[none,()=>(mode==="explore"?null:GO(curLoc))]; mode="line"; run(); return; }
+  if(mode==="choice"&&curChoice){ $("choices").hidden=true; queue=[none,Object.assign({},curChoice,{used:true})].concat(queue); mode="line"; run(); return; }
+  if(mode==="line"&&lastLine){ clearInterval(typing); typing=null; queue=[none,Object.assign({},lastLine,{nolog:true})].concat(queue); run(); return; }
+  toast("지금은 힌트를 볼 수 없어요.");
 }
 /* ---------- burger menu ---------- */
 function openMenuPanel(){
