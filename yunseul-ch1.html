@@ -424,7 +424,6 @@ details.day summary span:first-child{flex:1}
 .hot .spot:focus-visible{stroke:#FFE58A;stroke-width:5}
 .spark{fill:#FFF3B8;stroke:#fff;stroke-width:2;pointer-events:none;animation:spark 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes spark{0%,100%{opacity:.3;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
-.hintring{fill:none;stroke:#FFE58A;stroke-width:7;pointer-events:none;animation:ring 1.1s ease-out 3}
 @keyframes ring{0%{opacity:1}100%{opacity:.1}}
 .dark{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle var(--r,120px) at var(--lx,50%) var(--ly,45%),rgba(6,9,11,0) 0,rgba(6,9,11,0) 50%,rgba(6,9,11,var(--a,.95)) 100%)}
 .box,.choices{z-index:3}
@@ -2962,7 +2961,7 @@ function drawCast(speaker,prev){
   front.forEach((k,i)=>add(k,pos[i],false));
 }
 function chip(text){ const c=$("chip"); c.textContent=text; c.classList.add("on"); clearTimeout(chip.t); chip.t=setTimeout(()=>c.classList.remove("on"),2200); }
-function toast(text){ const t=$("toast"); t.textContent=text; t.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),2800); }
+function toast(text){ const t=$("toast"); t.textContent=text; t.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),Math.max(2800,text.length*90)); }
 function coreCount(){ return S?curCase().core.filter(k=>S.got.has(k)).length:0; }
 function nbReady(){ return false; }
 function updateCount(){ $("menu-dot").hidden=!(newItems||nbReady()); }
@@ -3566,71 +3565,64 @@ const LOCNAME={street:"가게 앞",counter:"카운터",workshop:"작업장",alle
 function objective(){
   const p=S.phase;
   if(curLoc==="storage"&&p==="d2_close"){
-    if(!S.took2006) return {t:"연도별 장부를 살펴보자. (창고는 둘러보지 않고 나가도 된다)",loc:"storage",spot:"ledgers"};
-    if(!S.diary) return {t:"편지 봉투의 열쇠가 맞는 곳을 찾아보자.",loc:"storage",spot:"drawer"};
-    return {t:"창고에서 나가자.",loc:"storage",spot:"exit"};
+    if(!S.took2006) return {t:"이모는 해마다 장부를 따로 묶어 두셨지. 그 많은 해 중에… 유독 마음에 걸리는 해가 있었던 것 같은데."};
+    if(!S.diary) return {t:"봉투에 든 작은 열쇠. 이모가 이 창고에서 잠가 둘 만한 게 뭐가 있었더라."};
+    return {t:"오늘은 여기까지. 너무 오래 있으면 숨이 막힐 것 같다."};
   }
   if(/_open$/.test(p)){
-    if(S.lightsOff) return {t:"출입문 옆 스위치로 불을 켜자.",loc:"counter",spot:"switch"};
-    return curLoc==="street"?{t:"유리문 팻말을 '영업중'으로 돌리자.",loc:"street",spot:"sign"}:{t:"밖으로 나가서 유리문 팻말을 '영업중'으로 돌리자.",loc:"counter",spot:"entrance"};
+    if(S.lightsOff) return {t:"가게가 아직 깜깜하네. 이모는 들어오자마자 늘 문 옆을 더듬으셨는데."};
+    return {t:"이렇게 열어 놔도 손님들은 문 닫은 줄 알겠지. 밖에서 보이는 게 뭐였더라."};
   }
   if(/_wake$/.test(p)){
-    if(curLoc==="myroom") return {t:"가게로 나가자. 먼저 거실로.",loc:"myroom",spot:"door"};
-    if(S.inHouse) return {t:"현관으로 나가자. 집 안을 둘러봐도 된다.",loc:"living",spot:"entry"};
-    if(curLoc==="housefront") return {t:"언덕길을 내려가자.",loc:"housefront",spot:"road"};
-    return {t:"항구 길을 따라 가게로 가자.",loc:"homeroad",spot:"back"};
+    if(curLoc==="myroom"||S.inHouse) return {t:"얼른 나가야지. 가게 문 열 시간이다."};
+    return {t:"항구 냄새. 이 길 끝에 이모 가게가 있다."};
   }
   if(/_home$/.test(p)){
-    if(!S.inHouse) return curLoc==="homeroad"?{t:"돌계단을 올라 집으로 가자.",loc:"homeroad",spot:"stairs"}:curLoc==="housefront"?{t:"현관 도어록 비밀번호를 누르자. (가게를 연 해)",loc:"housefront",spot:"door"}:{t:curLoc==="street"?"집으로 가자. 꽃집 옆 항구 길로 가면 된다.":"가게 앞으로 돌아가서 집으로 가자.",loc:"street",spot:"home"};
-    if(S.day>=2&&!S.boxSeen){
-      if(curLoc!=="auntroom") return {t:"이모 방에 들어가 보자.",loc:"living",spot:"auntDoor"};
-      return S.wardrobe?{t:"옷장 속 상자를 살펴보자.",loc:"auntroom",spot:"box"}:{t:"이모 방을 둘러보자. 옷장이 마음에 걸린다.",loc:"auntroom",spot:"wardrobe"};
+    if(!S.inHouse){
+      if(curLoc==="housefront") return {t:"이모 비밀번호는 늘 뻔했지. 가게랑 관계있는 숫자… 처음 문을 연 해였나."};
+      return {t:"오늘은 그만 들어가자. 이모 집은 언덕 위였지."};
     }
-    if(curLoc==="myroom") return {t:"침대에 누워 하루를 마치자.",loc:"myroom",spot:"bed"};
-    return {t:"내 방에 가서 자자. 집 안을 둘러봐도 된다.",loc:"living",spot:"myDoor"};
+    if(S.day>=2&&!S.boxSeen){
+      if(curLoc!=="auntroom") return {t:"이모 방 문은 아직 한 번도 제대로 못 열어 봤다."};
+      return {t:S.wardrobe?"옷장 맨 안쪽, 옷 사이에 숨겨 둔 것 같은 저건 뭐지.":"이모는 중요한 걸 늘 옷 사이에 끼워 두셨지."};
+    }
+    return {t:"너무 길었던 하루. 이제 그만 눕고 싶다."};
   }
-  if(/_street$/.test(p)) return S.shutterUp?{t:"가게 안으로 들어가자.",loc:"street",spot:"shop"}:{t:"셔터부터 올리자.",loc:"street",spot:"shop"};
+  if(/_street$/.test(p)) return {t:S.shutterUp?"들어가자. 오늘도 할 일이 많다.":"셔터가 내려가 있으면 아무도 안 들어오겠지."};
   if(p==="d1_wash"){
-    if(!S.carry&&!S.washed) return {t:"카운터의 빨래 바구니를 들고 작업장으로 가자.",loc:"counter",spot:"coat"};
-    if(!S.washed) return {t:"작업장 세탁기에 빨래를 돌리자.",loc:"workshop",spot:"m1"};
-    if(!S.ironed) return {t:"작업장 다리미대에서 저고리를 다리자.",loc:"workshop",spot:"iron"};
-    return {t:"다 된 옷들을 카운터 행거에 걸고 비닐을 씌우자.",loc:"counter",spot:"hanger"};
+    if(!S.carry&&!S.washed) return {t:"아침에 받아 둔 빨래가 그대로네. 그냥 둘 수는 없지."};
+    if(!S.washed) return {t:"빨래는 빨아야 빨래지. 이모는 이걸 매일 혼자 하셨구나."};
+    if(!S.ironed) return {t:"할머니 저고리는 빨기만 해서는 안 되는데. 주름이 그대로다."};
+    return {t:"다 된 옷을 바구니에 그냥 둘 수는 없지. 찾으러 오시면 바로 내드려야 하니까."};
   }
-  if(p==="d2_pickup") return {t:"행거에 걸린 저고리를 도윤이에게 건네자.",loc:"counter",spot:"hanger"};
+  if(p==="d2_pickup") return {t:"도윤이가 기다린다. 어제 다려 둔 게 있었지."};
   if(p==="d3_invest"){
-    if(!S.got.has("env")) return {t:"꽃집에 가서 월요일의 봉투를 보여 달라고 하자.",loc:"street",spot:"flower"};
-    if(!S.got.has("time")) return {t:"새벽 일찍 가게를 여는 봉순 할머니께 월요일 아침 일을 물어보자.",loc:"street",spot:"bong"};
+    if(!S.got.has("env")) return {t:"여름 씨는 월요일마다 봉투가 들어온다고 했지. 그 봉투, 직접 본 적은 없잖아."};
+    if(!S.got.has("time")) return {t:"월요일 새벽에 그 골목에 누가 제일 먼저 나와 있었을까. 이 동네에서 제일 부지런한 사람이라면…"};
   }
   if(p==="d4_invest"){
-    if(!S.got.has("duty")) return curLoc==="bigroad"?{t:"파출소 앞 게시판을 살펴보자.",loc:"bigroad",spot:"board"}:{t:"큰길 건너 파출소에 가 보자. 반찬가게 옆 길 끝에 보이는 파출소로 가면 된다.",loc:"street",spot:"road"};
-    if(!S.got.has("patrol")) return {t:"새벽에 골목을 지나는 순경들. 골목 전봇대를 살펴보자.",loc:"alley",spot:"patrol"};
-    return {t:"단서가 모였다. 오른쪽 아래 수첩을 펼쳐 정리해 보자."};
+    if(!S.got.has("duty")) return {t:"파출소 봉투라. 그 사람들은 언제 일하고 언제 쉬는 걸까. 그런 건 어딘가 붙여 놓지 않나."};
+    if(!S.got.has("patrol")) return {t:"새벽 세 시, 다섯 시… 그 시간에 골목을 걷는 사람이 정말 아무도 없었을까. 골목에 뭔가 달려 있던 것 같은데."};
+    return {t:"이 정도면 이어 볼 수 있겠다. 수첩에 차근차근 적어 보자."};
   }
   if(p==="d2_invest"){
-    const order=[["thread","counter","coat","저고리를 자세히 살펴보자."],["ledger","counter","book","어제 쓴 접수 장부를 다시 보자."],["filter","workshop","filter","세탁 중에 떨어졌다면 어디에 남았을까."],["marble","alley","doyun","도윤이를 찾아가 보자. 골목 쪽으로 갔다."]];
-    const miss=order.find(o=>!S.got.has(o[0]));
-    if(!miss) return {t:"단서가 모두 모였다. 오른쪽 아래 수첩을 펼쳐 정리해 보자."};
-    return {t:miss[3],loc:miss[1],spot:miss[2]};
+    if(!S.got.has("thread")) return {t:"단추가 그냥 떨어진 걸까. 단추가 달려 있던 자리부터 다시 봐야겠다."};
+    if(!S.got.has("ledger")) return {t:"어제 저고리를 받을 때 내가 뭐라고 적었더라. 단추가 몇 개였는지 세어 봤던 것 같은데."};
+    if(!S.got.has("filter")) return {t:"빨다가 떨어졌으면 어딘가에 걸려 있어야 할 텐데. 세탁기 안에서 작은 게 모이는 곳이 있었지."};
+    if(!S.got.has("marble")) return {t:"저고리를 들고 온 건 도윤이였지. 그 애 주머니에서 짤그락거리는 소리가 났었는데."};
+    return {t:"생각이 너무 많다. 수첩에 하나씩 이어 보자."};
   }
   if(isClose()){
-    if(!S.ironOff) return {t:"작업장 다리미 코드를 뽑자.",loc:"workshop",spot:"iron"};
-    if(curLoc!=="street"&&!S.lightsOff) return {t:"출입문 옆 스위치로 불을 끄자."+(S.phase==="d2_close"&&!S.storageSeen?" (창고를 둘러봐도 된다)":""),loc:"counter",spot:"switch"};
-    if(curLoc!=="street") return {t:"출입문으로 나가자.",loc:"counter",spot:"entrance"};
-    return {t:"셔터를 내리자.",loc:"street",spot:"shop"};
+    if(!S.ironOff) return {t:"잠깐. 오늘 다리미 코드 뽑았던가? 이모가 그건 꼭 확인하라고 하셨는데."};
+    if(curLoc!=="street"&&!S.lightsOff) return {t:"불 켜 둔 채로 나가면 밤새 전기 먹는다고 이모가 질색하셨지."+(S.phase==="d2_close"&&!S.storageSeen?" …창고도 아직 제대로 안 봤네.":"")};
+    if(curLoc!=="street") return {t:"이제 나가서 문을 닫자."};
+    return {t:"마지막으로 가게를 닫아야지. 아침에 올렸던 걸 다시 내리고."};
   }
-  return {t:"주변을 둘러보자."};
+  return {t:"잠깐 숨 좀 돌리자. 둘러보면 뭔가 보이겠지."};
 }
 function hint(){
   if(!S||mode!=="explore"){ toast("조사 중에 쓸 수 있어요."); return; }
-  const o=objective();
-  toast(o.loc&&o.loc!==curLoc?`${o.t} (${LOCNAME[o.loc]})`:o.t);
-  if(o.loc!==curLoc||!o.spot)return;
-  const s=LOCS[curLoc].spots.find(x=>x.id===o.spot); if(!s)return;
-  const svg=$("hot"), cx=s.x+s.w/2, cy=s.y+s.h/2, r=Math.max(s.w,s.h)/2+14;
-  panTo(cx);
-  svg.insertAdjacentHTML("beforeend",`<circle class="hintring" cx="${cx}" cy="${cy}" r="${r}"/>`);
-  setTimeout(()=>{const c=svg.querySelector(".hintring"); if(c)c.remove();},3400);
-  if(!$("dark").hidden){ const ctm=svg.getScreenCTM(), sr=$("scene").getBoundingClientRect(); if(ctm){ const p=svg.createSVGPoint(); p.x=cx; p.y=cy; const q=p.matrixTransform(ctm); moveLight(q.x-sr.left,q.y-sr.top); } }
+  toast("(" + objective().t + ")");
 }
 
 /* ---------- burger menu ---------- */
