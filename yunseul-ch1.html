@@ -3639,12 +3639,11 @@ function openMenuPanel(){
   const where=S?`${S.day}일째 · ${DATES[S.day]||""}`:"로비";
   const loc=S&&mode==="explore"&&curLoc?LOCNAME[curLoc]:(S?$("scene-name").textContent:"");
   let h=`<div class="mp-head"><b>${esc(where)}</b><span>${esc(loc)}</span></div>`;
-  h+=`<button class="mp-item" type="button" data-mp="inv"${S?"":" disabled"}>소지품 ${newItems?'<span class="pip"></span>':""}</button>`;
+  h+=`<button class="mp-item" type="button" data-mp="lobby">로비</button>`;
   h+=`<button class="mp-item" type="button" data-mp="log"${S?"":" disabled"}>기록</button>`;
-  h+=`<button class="mp-item" type="button" data-mp="memo"${S?"":" disabled"}>메모 쓰기</button>`;
+  h+=`<button class="mp-item" type="button" data-mp="inv"${S?"":" disabled"}>소지품 ${newItems?'<span class="pip"></span>':""}</button>`;
   h+=`<button class="mp-item" type="button" data-mp="hint"${S&&mode==="explore"?"":" disabled"}>힌트</button>`;
   if(canFull()&&!document.fullscreenElement) h+=`<button class="mp-item" type="button" data-mp="full">전체 화면</button>`;
-  h+=`<button class="mp-item" type="button" data-mp="lobby">로비</button>`;
   p.innerHTML=h; p.hidden=false; $("btn-menu").setAttribute("aria-expanded","true");
   p.querySelectorAll("[data-mp]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); closeMenuPanel(); const a=b.dataset.mp;
     if(a==="inv")openInv(); else if(a==="memo")openMemo(); else if(a==="log")openLog(); else if(a==="hint")hint(); else if(a==="full")goFull(); else openLobby(); }));
