@@ -3570,7 +3570,7 @@ $("scene").addEventListener("pointerdown",e=>{ if($("dark").hidden)return; const
 const LOCNAME={street:"가게 앞",counter:"카운터",workshop:"작업장",alley:"골목",storage:"창고",homeroad:"집으로 가는 길",housefront:"이모 집 앞",living:"거실",kitchen:"주방",bath:"화장실",myroom:"내 방",auntroom:"이모 방",bigroad:"큰길"};
 let choiceHint=null;
 function hint(){
-  if(!S||mode!=="choice"||!choiceHint){ toast("대답이 헷갈리는 순간에만 떠올릴 수 있어요."); return; }
+  if(!S||mode!=="choice"||!choiceHint||!$("choices").querySelector(".think")){ toast("(지금은 딱히 떠오르는 게 없다.)"); return; }
   const box=$("choices"), t=box.querySelector(".think"); if(!t)return;
   const d=document.createElement("div"); d.className="think-txt"; d.textContent="("+choiceHint+")";
   t.replaceWith(d); log("",choiceHint,"sys");
@@ -3584,6 +3584,7 @@ function openMenuPanel(){
   h+=`<button class="mp-item" type="button" data-mp="lobby">로비</button>`;
   h+=`<button class="mp-item" type="button" data-mp="log"${S?"":" disabled"}>기록</button>`;
   h+=`<button class="mp-item" type="button" data-mp="inv"${S?"":" disabled"}>소지품 ${newItems?'<span class="pip"></span>':""}</button>`;
+  h+=`<button class="mp-item" type="button" data-mp="hint"${S?"":" disabled"}>힌트</button>`;
   if(canFull()&&!document.fullscreenElement) h+=`<button class="mp-item" type="button" data-mp="full">전체 화면</button>`;
   p.innerHTML=h; p.hidden=false; $("btn-menu").setAttribute("aria-expanded","true");
   p.querySelectorAll("[data-mp]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); closeMenuPanel(); const a=b.dataset.mp;
