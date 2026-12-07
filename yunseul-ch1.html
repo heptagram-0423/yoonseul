@@ -420,6 +420,10 @@ details.day summary span:first-child{flex:1}
 :root[data-theme="dark"]{--mono-ink:#A9C4F0}
 .box.mono .txt{font-family:var(--f-hand);font-size:27px;line-height:1.35;color:var(--mono-ink);font-style:normal}
 .box.say .txt,.box.mono .txt{font-family:var(--f-say);font-weight:400;font-size:18px;line-height:1.7;letter-spacing:0;color:var(--ink);font-style:normal}
+.box.narr .txt{font-family:var(--f-say);font-style:normal;font-size:18px;line-height:1.7;color:var(--narr-ink)}
+:root{--narr-ink:#2B86C4}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--narr-ink:#8CCFF4}}
+:root[data-theme="dark"]{--narr-ink:#8CCFF4}
 .box.read .txt{font-family:var(--f-read)}
 .box.read.letter .txt{font-family:var(--f-read)}
 .box.mono{background:rgba(251,250,245,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-color:rgba(203,211,209,.6);box-shadow:none}
@@ -528,7 +532,7 @@ button,a,[role="button"],.scene{-webkit-tap-highlight-color:transparent;-webkit-
 /* v14: phones held sideways — short screens get a slimmer dialogue box and smaller buttons */
 @media (orientation:landscape) and (max-height:500px){
   .box{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:6px;padding:12px 16px 8px;min-height:0}
-  .box .txt{font-size:15px;line-height:1.55}.box.say .txt,.box.mono .txt{font-size:15.5px;line-height:1.6}
+  .box .txt{font-size:15px;line-height:1.55}.box.say .txt,.box.mono .txt,.box.narr .txt{font-size:15.5px;line-height:1.6}
   .box .name{top:-12px;font-size:13px;padding:2px 10px 2px 18px}
   .choices{bottom:86px;max-height:calc(100% - 96px);gap:6px}
   .memo-btn{width:46px;height:46px;left:10px;bottom:10px}.memo-btn svg{width:42px;height:42px}
