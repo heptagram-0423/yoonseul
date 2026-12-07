@@ -427,6 +427,9 @@ details.day summary span:first-child{flex:1}
 @keyframes ring{0%{opacity:1}100%{opacity:.1}}
 .dark{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle var(--r,120px) at var(--lx,50%) var(--ly,45%),rgba(6,9,11,0) 0,rgba(6,9,11,0) 50%,rgba(6,9,11,var(--a,.95)) 100%)}
 .box,.choices{z-index:3}
+.think{align-self:center;border:none;background:rgba(20,24,34,.55);color:#F3EBD8;font:inherit;font-size:.9em;padding:5px 14px;border-radius:999px;cursor:pointer}
+.think:hover,.think:focus-visible{background:rgba(20,24,34,.75)}
+.think-txt{max-width:560px;background:rgba(20,24,34,.72);color:#F3EBD8;font-style:italic;line-height:1.5;padding:8px 14px;border-radius:10px;text-align:center}
 .hud{position:absolute;left:10px;right:10px;top:10px;z-index:4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--box);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 4px 16px rgba(0,0,0,.2);cursor:default}
 .hud-l{display:flex;flex-direction:column;line-height:1.35;min-width:0;flex:1 1 220px}
 .hud-l b{font-family:var(--f-display);font-size:16px}
@@ -1490,7 +1493,7 @@ const ITEM=(id,quiet)=>({t:"item",id,quiet});
 const DOC=id=>({t:"doc",id});
 const CARD=id=>({t:"card",id});
 const MENU=id=>({t:"menu",id});
-const CHOICE=opts=>({t:"choice",opts});
+const CHOICE=(opts,hint)=>({t:"choice",opts,hint});
 const GO=loc=>({t:"explore",loc});
 const BGS=k=>({t:"bg",bg:k});
 const REDRAW=k=>[DO(()=>{curBg=null;}),BGS(k)];
@@ -1668,7 +1671,7 @@ function handoverSteps(){
     CHOICE([
       {label:"\"뛰지 말고 조심히 가.\"",then:[Y("도윤","응! ……아니, 뛸 거야!","smile")]},
       {label:"\"할머니께 안부 전해 드려.\"",set:()=>{S.trust++;},then:[Y("도윤","알았어! 누나가 인사했다고 할게.","smile")]}
-    ]),
+    ],()=>"할머니는 30년 단골이셨어. 지금은 누구 잘못인지 따질 때가 아니라 마음부터 풀어 드려야 하지 않을까."+(S.askedCount?" …어제 단추 개수를 물었을 때 도윤이가 유난히 당황했었지. 그래도 할머니 앞에서 애를 몰아세우면….":" 할머니 앞에서 도윤이를 몰아세우면, 감싸기부터 하실 거야.")),
     N("도윤이가 보자기를 끌어안고 뛰어나간다."),
     CAST(),
     DO(()=>{S.gave=true;}),
@@ -1777,7 +1780,7 @@ const MENUS={
           DO(()=>{S.marbleRoute="hurt";S.doyunGone=true;}),CARD("marble"),CAST(),
           M("자개단추. 확인은 했는데, 이런 식으로 하고 싶지는 않았어.")]},
         {label:"\"아니야, 다음에 보자.\"",then:[Y("도윤","……응.","flat"),MENU("doyun")]}
-      ])]}
+      ],"도윤이 얼굴이 굳었어. 다그치면 그대로 도망가 버릴 것 같다. 혼날까 봐 무서운 애한테 필요한 건 뭘까.")]}
   ]},
   ledgers:{title:"몇 년도 장부를 꺼낼까?",exit:"장부를 내려놓는다.",opts:[
     {id:"y2003",label:"2003년",then:[M("2003년. 가게를 연 지 7년째. 이모 글씨가 지금보다 동글동글하다.")]},
@@ -2273,10 +2276,10 @@ function resolveSteps(){
             N("도윤이가 가게 밖으로 뛰쳐나간다."),
             CAST("봉순","박상철","남궁철"),
             Y("봉순","……애한테 너무하는구나.","angry")]}
-        ])]:[
+        ],"도윤이 말이 틀린 건 아니야. 어른이 먼저 사과해야 애도 마음을 열지 않을까.")]:[
         Y("도윤","……잘못했어요.","sad"),
         N("봉순 할머니가 도윤이의 머리를 거칠게 쓰다듬는다."),EMO("봉순","smile"),EMO("도윤","smile")]}
-    ]),
+    ],()=>S.hurt?"아까 도윤이를 도둑처럼 몰아붙였지. 사과를 받기 전에, 나도 할 말이 있는 거 아닐까.":"도윤이는 이미 충분히 혼났어. 할머니 앞에서 한 번 더 몰아세울 필요가 있을까."),
     N("분위기가 누그러진다. 박상철이 일어나 가게 안을 천천히 둘러본다. 코르크 보드, 다리미, 그리고 '손대지 말 것' 종이가 붙은 창고 문."),
     Y("박상철","정숙 여사님 일은 정말 안됐습니다. 이 가게가 이 동네 기억 창고였지요.","flat"),
     Y("박상철","가게 앞에 시청 안내문 붙은 거 보셨죠? 재개발 구역 상가들 창고 정리를 이번에 시에서 무상으로 도와드리고 있어요.","smile"),
@@ -2294,7 +2297,7 @@ function resolveSteps(){
         N("시장의 웃음이 반 박자 늦게 돌아온다."),
         Y("박상철","……그러시군요. 정 필요하면 연락 주세요.","flat"),
         N("문 옆의 수행비서가 처음으로 창고 문 쪽을 똑바로 쳐다본다.")]}
-    ]),
+    ],"창고 문엔 이모 글씨로 '손대지 말 것'. 뭐가 들었는지 나도 아직 몰라. 그런데 시장님은 왜 저렇게 먼저 챙기시는 걸까."),
     ITEM("p_mayor",true),ITEM("bizcard"),
     N("명함 한 장이 카운터에 놓인다. 두 사람이 나간다."),
     N("서하는 그 자리에서 여섯 번째 자개단추를 달아 드린다. 바늘을 쥔 손끝이 조금 떨린다."),
@@ -2541,7 +2544,7 @@ function day4OpenSteps(){
         N("문 옆의 수행비서가 처음으로 서하를 똑바로 본다."),
         QUOTE("mayor_can")]},
       {label:"\"좋은 일 하시네요.\"",then:[Y("박상철","할 일을 하는 거죠.","smile")]}
-    ]),
+    ],"여름 씨는 이름 없이 오는 손님을 지켜 주고 싶어 했지. 시장님은 왜 그 사람을 꼭 먼저 찾고 싶어 하실까."),
     Y("박상철","흰 장미로 스무 송이 부탁해요. 로비가 좀 환해야지.","smile"),
     N("여름이 말없이 꽃을 고른다. 포장지를 접는 손이 평소보다 빠르다."),
     ...(S.mayor==="soon"?[Y("박상철","아, 사장님 오늘 창고 정리하는 날이죠? 차는 곧 갈 겁니다. 우리 남 비서가 챙길 거예요.","smile")]
@@ -2570,7 +2573,7 @@ function truckSteps(){
       {label:"\"오늘은 가게가 바빠서요. 다음에 해 주세요.\"",set:()=>{S.truck="later";},then:[
         Y("남궁철","다음 주 같은 시간으로 잡아 두겠습니다.","flat","수행비서"),
         N("남자가 수첩에 뭔가를 적는다. 트럭이 골목을 빠져나간다.")]}
-    ]),
+    ],"불이 다 꺼진 뒤에 왔다면서, 비상구 옆 창고의 말통까지 기억하네. 그걸 대놓고 짚으면… 문 옆의 비서가 듣고 있는데."),
     CAST(),
     M("시장 비서가 폐기물 수거까지 직접 나오나?")];
 }
@@ -2598,7 +2601,7 @@ MENUS.flower3={title:"여름 사장님에게 물어보기",exit:"알아보고 �
     CHOICE([
       {label:"(봉투를 형광등에 비춰 본다)",then:[N("종이 너머로 거꾸로 뒤집힌 파란 글씨가 비친다."),M("안쪽에 뭔가 인쇄돼 있어."),...SEAM]},
       {label:"(봉투 이음새를 살펴본다)",then:[N("이음새의 풀 자국이 두 겹이다. 한 번 뜯었다가 다시 붙인 것처럼."),...SEAM]}
-    ])]},
+    ],"3년 전에 이사 왔다는 사람이 방금 '등대다방'이라고 했다. 지금은 아무도 그 이름으로 안 부를 텐데.")]},
   {id:"when",label:"\"봉투는 언제 발견하세요?\"",set:()=>{S.heardWhen=true;},then:[
     Y("여름","월요일 아침 일곱 시쯤 가게에 나오면 꽂혀 있어요.","flat"),
     Y("여름","일요일엔 밤 열 시까지 가게 정리를 하는데, 그땐 없었고요.","flat"),
@@ -2697,7 +2700,7 @@ function jinwooMeetSteps(){
         N("남자가 잠깐 말을 고른다."),
         Y("고진우","……다른 생각이 있으시면 언제든 오십시오.","flat"),
         M("다른 생각. 이 사람도 뭔가 걸리는 게 있는 걸까.")]}
-    ]),
+    ],"도윤이는 비밀을 지켜 줄 사람한테만 말할 거야. 지금까지 내가 도윤이한테 어떤 누나였더라."),
     N("무전기가 지직거린다. 고진우가 고개를 까딱하고 파출소 안으로 들어간다."),
     CAST()];
 }
@@ -2728,7 +2731,7 @@ function doyun4Run(){
       {label:"\"알았어. 할머니한테는 말 안 할게.\"",set:()=>{S.doyunPromise=true;},then:[
         Y("도윤","약속이야!","smile"),
         N("도윤이가 새끼손가락을 내밀었다가, 쑥스러운지 얼른 집어넣는다.")]}
-    ])];
+    ],"근무표를 훔쳐보다 들킨 참이야. 처음 보는 사람한테 국화 얘기부터 꺼내면 경계하겠지. 이 사람은 이모를 '정숙 여사님'이라고 불렀다.")];
 }
 /* day 3 ends once the two first clues are in */
 function transitionSteps(){
@@ -2778,7 +2781,7 @@ function day8Steps(){
         N("노인이 고개를 돌린다. 대답은 없다. 서하를 한 번, 오래 보고는 골목 아래로 걸어간다.")]},
       {label:"(숨어서 지켜본다)",set:()=>{S.metKim="watch";},then:[
         N("노인은 우편함엔 손도 대지 않고, 큰길 쪽으로 천천히 사라진다.")]}
-    ]),
+    ],()=>S.took2006?"0417번 장부가 나온 창고야. 저 사람들한테 넘기면 다시는 못 볼지도 몰라.":"창고엔 아직 이모 물건이 그대로야. 뭐가 있는지도 모르고 넘겨도 될까."),
     ITEM("p_kim",true),
     CAST(),
     M("……저 사람은 아무것도 넣지 않았어."),
@@ -2825,7 +2828,7 @@ function day8Steps(){
         Y("여름","고마워요, 사장님. 덕분에 궁금한 게 풀렸어요.","smile"),
         N("여름이 웃는다. 그런데 눈은 웃지 않는다."),
         M("……뭔가 잘못 말한 걸까.")]}
-    ]),
+    ],"경위님은 이름이 붙으면 생색이 된다고 했지. 여름 씨가 알고 싶은 건 이름일까, 그 마음일까."),
     N("여름이 흰 국화 한 다발을 서하 품에 안긴다."),
     Y("여름","수고비예요. 이모님 사진 앞에 두세요.","smile"),
     ITEM("mums"),
@@ -3440,9 +3443,12 @@ function startDay(day){
 function showChoice(s){
   mode="choice"; $("more").hidden=true;
   const box=$("choices"); box.innerHTML=""; box.hidden=false;
+  choiceHint=s.hint?(typeof s.hint==="function"?s.hint():s.hint):null;
+  if(choiceHint){ const t=document.createElement("button"); t.className="think"; t.type="button"; t.textContent="💭 잠깐, 생각해 보자";
+    t.addEventListener("click",e=>{ e.stopPropagation(); hint(); }); box.appendChild(t); }
   s.opts.forEach(o=>{
     const b=document.createElement("button"); b.className="opt"; b.type="button"; b.textContent=o.label;
-    b.addEventListener("click",e=>{ e.stopPropagation(); box.hidden=true; log("",o.label,"pick"); if(o.set)o.set(); queue=resolve(o.then).concat(queue); mode="line"; run(); });
+    b.addEventListener("click",e=>{ e.stopPropagation(); box.hidden=true; choiceHint=null; log("",o.label,"pick"); if(o.set)o.set(); queue=resolve(o.then).concat(queue); mode="line"; run(); });
     box.appendChild(b);
   });
   const f=box.querySelector("button"); if(f)f.focus({preventScroll:true});
@@ -3562,69 +3568,13 @@ $("scene").addEventListener("pointerdown",e=>{ if($("dark").hidden)return; const
 
 /* ---------- objectives & hints ---------- */
 const LOCNAME={street:"가게 앞",counter:"카운터",workshop:"작업장",alley:"골목",storage:"창고",homeroad:"집으로 가는 길",housefront:"이모 집 앞",living:"거실",kitchen:"주방",bath:"화장실",myroom:"내 방",auntroom:"이모 방",bigroad:"큰길"};
-function objective(){
-  const p=S.phase;
-  if(curLoc==="storage"&&p==="d2_close"){
-    if(!S.took2006) return {t:"이모는 해마다 장부를 따로 묶어 두셨지. 그 많은 해 중에… 유독 마음에 걸리는 해가 있었던 것 같은데."};
-    if(!S.diary) return {t:"봉투에 든 작은 열쇠. 이모가 이 창고에서 잠가 둘 만한 게 뭐가 있었더라."};
-    return {t:"오늘은 여기까지. 너무 오래 있으면 숨이 막힐 것 같다."};
-  }
-  if(/_open$/.test(p)){
-    if(S.lightsOff) return {t:"가게가 아직 깜깜하네. 이모는 들어오자마자 늘 문 옆을 더듬으셨는데."};
-    return {t:"이렇게 열어 놔도 손님들은 문 닫은 줄 알겠지. 밖에서 보이는 게 뭐였더라."};
-  }
-  if(/_wake$/.test(p)){
-    if(curLoc==="myroom"||S.inHouse) return {t:"얼른 나가야지. 가게 문 열 시간이다."};
-    return {t:"항구 냄새. 이 길 끝에 이모 가게가 있다."};
-  }
-  if(/_home$/.test(p)){
-    if(!S.inHouse){
-      if(curLoc==="housefront") return {t:"이모 비밀번호는 늘 뻔했지. 가게랑 관계있는 숫자… 처음 문을 연 해였나."};
-      return {t:"오늘은 그만 들어가자. 이모 집은 언덕 위였지."};
-    }
-    if(S.day>=2&&!S.boxSeen){
-      if(curLoc!=="auntroom") return {t:"이모 방 문은 아직 한 번도 제대로 못 열어 봤다."};
-      return {t:S.wardrobe?"옷장 맨 안쪽, 옷 사이에 숨겨 둔 것 같은 저건 뭐지.":"이모는 중요한 걸 늘 옷 사이에 끼워 두셨지."};
-    }
-    return {t:"너무 길었던 하루. 이제 그만 눕고 싶다."};
-  }
-  if(/_street$/.test(p)) return {t:S.shutterUp?"들어가자. 오늘도 할 일이 많다.":"셔터가 내려가 있으면 아무도 안 들어오겠지."};
-  if(p==="d1_wash"){
-    if(!S.carry&&!S.washed) return {t:"아침에 받아 둔 빨래가 그대로네. 그냥 둘 수는 없지."};
-    if(!S.washed) return {t:"빨래는 빨아야 빨래지. 이모는 이걸 매일 혼자 하셨구나."};
-    if(!S.ironed) return {t:"할머니 저고리는 빨기만 해서는 안 되는데. 주름이 그대로다."};
-    return {t:"다 된 옷을 바구니에 그냥 둘 수는 없지. 찾으러 오시면 바로 내드려야 하니까."};
-  }
-  if(p==="d2_pickup") return {t:"도윤이가 기다린다. 어제 다려 둔 게 있었지."};
-  if(p==="d3_invest"){
-    if(!S.got.has("env")) return {t:"여름 씨는 월요일마다 봉투가 들어온다고 했지. 그 봉투, 직접 본 적은 없잖아."};
-    if(!S.got.has("time")) return {t:"월요일 새벽에 그 골목에 누가 제일 먼저 나와 있었을까. 이 동네에서 제일 부지런한 사람이라면…"};
-  }
-  if(p==="d4_invest"){
-    if(!S.got.has("duty")) return {t:"파출소 봉투라. 그 사람들은 언제 일하고 언제 쉬는 걸까. 그런 건 어딘가 붙여 놓지 않나."};
-    if(!S.got.has("patrol")) return {t:"새벽 세 시, 다섯 시… 그 시간에 골목을 걷는 사람이 정말 아무도 없었을까. 골목에 뭔가 달려 있던 것 같은데."};
-    return {t:"이 정도면 이어 볼 수 있겠다. 수첩에 차근차근 적어 보자."};
-  }
-  if(p==="d2_invest"){
-    if(!S.got.has("thread")) return {t:"단추가 그냥 떨어진 걸까. 단추가 달려 있던 자리부터 다시 봐야겠다."};
-    if(!S.got.has("ledger")) return {t:"어제 저고리를 받을 때 내가 뭐라고 적었더라. 단추가 몇 개였는지 세어 봤던 것 같은데."};
-    if(!S.got.has("filter")) return {t:"빨다가 떨어졌으면 어딘가에 걸려 있어야 할 텐데. 세탁기 안에서 작은 게 모이는 곳이 있었지."};
-    if(!S.got.has("marble")) return {t:"저고리를 들고 온 건 도윤이였지. 그 애 주머니에서 짤그락거리는 소리가 났었는데."};
-    return {t:"생각이 너무 많다. 수첩에 하나씩 이어 보자."};
-  }
-  if(isClose()){
-    if(!S.ironOff) return {t:"잠깐. 오늘 다리미 코드 뽑았던가? 이모가 그건 꼭 확인하라고 하셨는데."};
-    if(curLoc!=="street"&&!S.lightsOff) return {t:"불 켜 둔 채로 나가면 밤새 전기 먹는다고 이모가 질색하셨지."+(S.phase==="d2_close"&&!S.storageSeen?" …창고도 아직 제대로 안 봤네.":"")};
-    if(curLoc!=="street") return {t:"이제 나가서 문을 닫자."};
-    return {t:"마지막으로 가게를 닫아야지. 아침에 올렸던 걸 다시 내리고."};
-  }
-  return {t:"잠깐 숨 좀 돌리자. 둘러보면 뭔가 보이겠지."};
-}
+let choiceHint=null;
 function hint(){
-  if(!S||mode!=="explore"){ toast("조사 중에 쓸 수 있어요."); return; }
-  toast("(" + objective().t + ")");
+  if(!S||mode!=="choice"||!choiceHint){ toast("대답이 헷갈리는 순간에만 떠올릴 수 있어요."); return; }
+  const box=$("choices"), t=box.querySelector(".think"); if(!t)return;
+  const d=document.createElement("div"); d.className="think-txt"; d.textContent="("+choiceHint+")";
+  t.replaceWith(d); log("",choiceHint,"sys");
 }
-
 /* ---------- burger menu ---------- */
 function openMenuPanel(){
   const p=$("menu-panel");
@@ -3634,7 +3584,7 @@ function openMenuPanel(){
   h+=`<button class="mp-item" type="button" data-mp="lobby">로비</button>`;
   h+=`<button class="mp-item" type="button" data-mp="log"${S?"":" disabled"}>기록</button>`;
   h+=`<button class="mp-item" type="button" data-mp="inv"${S?"":" disabled"}>소지품 ${newItems?'<span class="pip"></span>':""}</button>`;
-  h+=`<button class="mp-item" type="button" data-mp="hint"${S&&mode==="explore"?"":" disabled"}>힌트</button>`;
+  h+=`<button class="mp-item" type="button" data-mp="hint"${S&&mode==="choice"&&choiceHint&&$("choices").querySelector(".think")?"":" disabled"}>힌트</button>`;
   if(canFull()&&!document.fullscreenElement) h+=`<button class="mp-item" type="button" data-mp="full">전체 화면</button>`;
   p.innerHTML=h; p.hidden=false; $("btn-menu").setAttribute("aria-expanded","true");
   p.querySelectorAll("[data-mp]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); closeMenuPanel(); const a=b.dataset.mp;
