@@ -2965,12 +2965,12 @@ addEventListener("resize",()=>applyPan());
 const ATMO={
   front:{
     lamps:()=>{ const open=S&&(S.shutterUp||S.peek); return [
-      {x:352,y:126,r:170,c:[214,228,255],pool:[340,610,190,34]},
-      {x:1150,y:262,r:230,c:[255,222,140],k:.7,win:[805,222,1440,405],spill:[805,1440,405,.16]},
-      {x:1968,y:314,r:120,c:[255,164,82],pool:[1968,640,130,24],faulty:true,bugs:true},
-      ...(open?[{x:2230,y:300,r:300,c:[228,240,250],k:.85,win:[2012,244,2448,580],spill:[2012,2448,580,.22]}]:[]),
-      {x:2758,y:58,r:95,c:[255,200,150],pool:[2758,250,90,40]},{x:2952,y:58,r:95,c:[255,200,150],pool:[2952,250,90,40]},{x:3160,y:58,r:95,c:[255,200,150],pool:[3160,250,90,40]},
-      {x:2985,y:300,r:240,c:[255,190,170],k:.6,win:[2692,205,3275,405],spill:[2692,3275,590,.12]}
+      {x:352,y:126,r:170,c:[255,238,185],bugs:true,pool:[340,610,190,34]},
+      {x:1150,y:262,r:230,c:[255,214,135],k:.7,win:[805,222,1440,405],spill:[805,1440,405,.16]},
+      {x:1968,y:314,r:120,c:[255,214,135],pool:[1968,640,130,24],faulty:true},
+      ...(open?[{x:2230,y:300,r:300,c:[255,238,185],k:.85,win:[2012,244,2448,580],spill:[2012,2448,580,.22]}]:[]),
+      {x:2758,y:58,r:95,c:[255,214,135],pool:[2758,250,90,40]},{x:2952,y:58,r:95,c:[255,214,135],bugs:true,pool:[2952,250,90,40]},{x:3160,y:58,r:95,c:[255,214,135],pool:[3160,250,90,40]},
+      {x:2985,y:300,r:240,c:[255,238,185],k:.6,win:[2692,205,3275,405],spill:[2692,3275,590,.12]}
     ]; },
     petals:{spots:[[2890,442,40,14],[2970,472,34,12],[2915,535,44,10],[3032,518,24,14],[2690,392,34,24],[2848,412,28,14],[3072,428,28,12]],n:22,cols:[["#E7B7C2","#C98E9C","#F6DCE2"],["#F3E9E0","#CFC2B6","#FFFFFF"],["#E59AA8","#C0707F","#F4C4CD"],["#F1D27A","#C9A650","#FBEAB2"]]},
     fog:[520,800]
@@ -3048,7 +3048,7 @@ function atmFrame(now){
   /* lights */
   const lamps=A.lamps(), lit=[];
   lamps.forEach((L,i)=>{ if(L.x+L.r*2<vx0||L.x-L.r*2>vx1)return;
-    const f=atmFlick(L,i,t)*(L.k||1), [r,gg,b]=L.c; lit.push({x:L.x,y:L.y,r:L.r,f,c:L.c});
+    const f=atmFlick(L,i,t)*(L.k||1)*.6, [r,gg,b]=L.c; lit.push({x:L.x,y:L.y,r:L.r,f,c:L.c});
     if(L.win){ const [x0,y0,x1,y1]=L.win, wg=g.createLinearGradient(0,Y(y0),0,Y(y1)); wg.addColorStop(0,`rgba(${r},${gg},${b},${.34*f})`); wg.addColorStop(1,`rgba(${r},${gg},${b},${.1*f})`);
       g.save(); g.filter=`blur(${Math.round(6*s)}px)`; g.fillStyle=wg; g.fillRect(X(x0),Y(y0),(x1-x0)*s,(y1-y0)*s); g.restore(); }
     if(L.spill){ const [x0,x1,yb,al]=L.spill, sp=g.createLinearGradient(0,Y(yb),0,Y(800)); sp.addColorStop(0,`rgba(${r},${gg},${b},${al*f})`); sp.addColorStop(1,`rgba(${r},${gg},${b},0)`);
@@ -3058,7 +3058,7 @@ function atmFrame(now){
     const R1=L.r*s, lg=g.createRadialGradient(X(L.x),Y(L.y),0,X(L.x),Y(L.y),R1);
     lg.addColorStop(0,`rgba(${r},${gg},${b},${.85*f})`); lg.addColorStop(.12,`rgba(${r},${gg},${b},${.45*f})`); lg.addColorStop(.45,`rgba(${r},${gg},${b},${.12*f})`); lg.addColorStop(1,`rgba(${r},${gg},${b},0)`);
     g.fillStyle=lg; g.fillRect(X(L.x)-R1,Y(L.y)-R1,2*R1,2*R1);
-    g.fillStyle=`rgba(255,246,222,${.95*f})`; g.fillRect(X(px(L.x)-ATM_B),Y(px(L.y)-ATM_B),2*B,2*B); });
+    g.fillStyle=`rgba(255,244,214,${.8*f})`; g.fillRect(X(px(L.x)-ATM_B),Y(px(L.y)-ATM_B),2*B,2*B); });
   const near=(x,y)=>{ let m=0; lit.forEach(l=>{ const q=1-Math.hypot(x-l.x,y-l.y)/(l.r*1.6); if(q>0)m=Math.max(m,q*l.f); }); return m; };
   /* mayflies: from here they are only specks of light, one pixel each, zigzagging fast under the lamp and glinting as their wings catch it */
   { const c=Math.max(.7,1/s);
