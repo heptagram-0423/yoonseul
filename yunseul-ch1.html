@@ -3978,7 +3978,7 @@ let speed="normal", running=false;
 try{ const st=JSON.parse(localStorage.getItem(SET_KEY)||"{}"); if(SPEEDS[st.speed])speed=st.speed; }catch(e){}
 function saveSettings(){ try{localStorage.setItem(SET_KEY,JSON.stringify({speed}));}catch(e){} }
 function saveGame(cp){
-  if(!S)return;
+  if(!S||ATM_FORCE)return;
   const data={cp,loc:curLoc,S:{...S,got:[...S.got]},nb,tag:$("ch-tag").textContent,title:$("ch-title").textContent,when:Date.now()};
   try{ localStorage.setItem(SAVE_KEY,JSON.stringify(data)); }catch(e){}
 }
@@ -4044,7 +4044,8 @@ function drawLobby(view){
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("lobby").hidden&&running){ closeLobby(); } },true);
 
 $("lb-art").innerHTML=LOBBY_ART;
-openLobby();
+if(ATM_FORCE){ /* ?night: a look at the night street, nothing saved */ freshRuntime(); resetState(); S.shutterUp=true; enterExplore("street"); }
+else openLobby();
 })();
 </script>
 </body>
