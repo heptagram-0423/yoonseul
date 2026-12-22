@@ -2991,16 +2991,19 @@ function atmSeed(A,W){
 }
 /* a petal lets go of a flower, lifts a little, rides the wind down to the pavement, lies there a while and fades */
 function atmPetal(P,delay){ const [sx,sy,jx,jy]=P.spots[Math.random()*P.spots.length|0];
-  return {x:sx+atmRnd(-jx,jx),y:sy+atmRnd(-jy,jy),vx:atmRnd(-6,4),vy:atmRnd(-20,-6),gy:atmRnd(618,770),rest:atmRnd(2.5,5),delay:delay||0,
+  return {x:sx+atmRnd(-jx,jx),y:sy+atmRnd(-jy,jy),vx:atmRnd(-3,1),vy:atmRnd(0,5),gy:Math.max(sy+40,atmRnd(598,636)),rest:atmRnd(2.5,5),delay:delay||0,
     a:atmRnd(0,6.3),spin:atmRnd(1.2,3)*(Math.random()<.5?-1:1),f:atmRnd(0,6.3),fw:atmRnd(2,4.5),wk:atmRnd(.7,1.3),p:atmRnd(0,6.3),c:P.cols[Math.random()*P.cols.length|0],life:0}; }
 /* rasterise one petal into fine pixels: rounded, notched outer end, narrow base; spin turns it, flip squashes it like a tumbling card */
 function atmPetalDraw(ctx,p,X,Y){
-  const L=13, Wm=5, ca=Math.cos(p.a), sa=Math.sin(p.a), cf=Math.cos(p.f), sq=.5+.5*Math.abs(cf), back=cf<0, cx=Math.round(p.x), cy=Math.round(p.y);
-  for(let j=-8;j<=8;j++) for(let i=-8;i<=8;i++){
-    const lx=i*ca+j*sa, ly=(-i*sa+j*ca)/sq, u=lx/L+.5; if(u<0||u>1)continue;
-    const w=Wm*Math.sqrt(Math.max(0,u*(1.12-u)))/.56; if(Math.abs(ly)>w)continue; if(u>.88&&Math.abs(ly)<Wm*.22)continue;
-    ctx.fillStyle=u<.2?p.c[1]:back?(u<.45?p.c[1]:p.c[0]):(ly<-w*.3&&u>.3?p.c[2]:p.c[0]);
-    const x0=Math.round(X(cx+i)), y0=Math.round(Y(cy+j)); ctx.fillRect(x0,y0,Math.max(1,Math.round(X(cx+i+1))-x0),Math.max(1,Math.round(Y(cy+j+1))-y0)); }
+  /* the usual petal: thin at both ends, swelling in the middle, the outer end a little rounder than the base.
+     Drawn in the finest pixel the screen allows (half a world px, at least one screen px). */
+  const s=Y(1)-Y(0), c=Math.max(.5,1/s), L=7, Wm=1.9, ca=Math.cos(p.a), sa=Math.sin(p.a), cf=Math.cos(p.f), sq=.62+.38*Math.abs(cf), back=cf<0,
+    cx=Math.round(p.x/c)*c, cy=Math.round(p.y/c)*c, R=Math.ceil(L/2/c)+1;
+  for(let j=-R;j<=R;j++) for(let i=-R;i<=R;i++){
+    const wx=(i+.5)*c, wy=(j+.5)*c, lx=wx*ca+wy*sa, ly=(-wx*sa+wy*ca)/sq, u=lx/L+.5; if(u<=0||u>=1)continue;
+    const w=Wm*Math.pow(Math.sin(Math.PI*Math.pow(u,.85)),.9); if(Math.abs(ly)>w)continue;
+    ctx.fillStyle=u<.22?p.c[1]:back?(u<.5?p.c[1]:p.c[0]):(ly<-w*.25&&u>.3&&u<.85?p.c[2]:p.c[0]);
+    const x0=Math.round(X(cx+i*c)), y0=Math.round(Y(cy+j*c)); ctx.fillRect(x0,y0,Math.max(1,Math.round(X(cx+(i+1)*c))-x0),Math.max(1,Math.round(Y(cy+(j+1)*c))-y0)); }
 }
 /* draw a tiny pixel picture: rows of letters, each letter a colour from pal ("." = empty), one letter = ATM_U world px */
 function atmSprite(ctx,rows,wx,wy,X,Y,s,pal){
@@ -3067,13 +3070,13 @@ function atmFrame(now){
   if(P) atm.pet.forEach((p,i)=>{
     if(p.delay>0){ p.delay-=dt; return; }
     p.life+=dt;
-    if(p.y<p.gy){ const gust=1+1.2*Math.max(0,Math.sin(t*.45+.8))**3, wind=-(14+22*gust)*p.wk;
-      p.vx+=(wind-p.vx)*Math.min(1,.9*dt); p.vy=Math.min(p.vy+30*dt,22+6*Math.sin(t*2.4+p.p));
-      p.x+=(p.vx+Math.sin(t*2+p.p)*9)*dt; p.y+=p.vy*dt; p.a+=p.spin*dt; p.f+=p.fw*dt; if(p.y>=p.gy){p.y=p.gy;p.f=0;} }
+    if(p.y<p.gy){ const gust=1+1.2*Math.max(0,Math.sin(t*.45+.8))**3, wind=-(5+11*gust)*p.wk;
+      p.vx+=(wind-p.vx)*Math.min(1,.9*dt); p.vy=Math.min(p.vy+18*dt,15+5*Math.sin(t*2.4+p.p));
+      p.x+=(p.vx+Math.sin(t*2+p.p)*6)*dt; p.y+=p.vy*dt; p.a+=p.spin*dt; p.f+=p.fw*dt; if(p.y>=p.gy){p.y=p.gy;p.f=0;} }
     else p.rest-=dt;
     if(p.rest<=0||p.x<vx0-900&&p.x<1400){ atm.pet[i]=atmPetal(P,atmRnd(0,2)); return; }
     if(p.x<vx0||p.x>vx1)return;
-    const al=Math.min(1,p.life*3)*Math.min(1,p.rest/1.5)*.92, n=near(p.x,p.y);
+    const al=Math.min(1,p.life*8)*Math.min(1,p.rest/1.5)*.92, n=near(p.x,p.y);
     a.globalAlpha=al*(.62+.38*Math.min(1,n*2)); atmPetalDraw(a,p,X,Y); a.globalAlpha=1; });
 }
 requestAnimationFrame(atmFrame);
