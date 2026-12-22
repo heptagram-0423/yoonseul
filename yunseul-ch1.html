@@ -2972,23 +2972,30 @@ const ATMO={
       {x:2758,y:58,r:95,c:[255,196,125],pool:[2758,250,90,40]},{x:2952,y:58,r:95,c:[255,196,125],pool:[2952,250,90,40]},{x:3160,y:58,r:95,c:[255,196,125],pool:[3160,250,90,40]},
       {x:2985,y:300,r:240,c:[255,206,150],k:.6,win:[2692,205,3275,405],spill:[2692,3275,590,.12]}
     ]; },
-    petals:{x0:2640,x1:3420,y0:300,y1:520,n:18,cols:["#E7B7C2","#F3E9E0","#E59AA8","#F1D27A"]},
-    twinkle:[[320,540,150,250,9],[3380,3620,270,390,10]],
+    petals:{x0:2640,x1:3420,y0:300,y1:520,n:18,cols:[["#E7B7C2","#C98E9C","#F6DCE2"],["#F3E9E0","#CFC2B6","#FFFFFF"],["#E59AA8","#C0707F","#F4C4CD"],["#F1D27A","#C9A650","#FBEAB2"]]},
     fog:[520,800]
   }
 };
-const ATM_B=3, ATM_FORCE=/[?&]night\b/.test(location.search);
+const ATM_B=3, ATM_U=1.5, /* ATM_U: the finer pixel the dust and petals are drawn in */
+  ATM_DUST=[[".a.","aAa",".a."],[".aa.","aAAa","aAAa",".aa."]],
+  ATM_PET=(()=>{ const f=[[".cc...","cclcc.",".ccccd","...dd."],["..cc","..lc",".ccd","ccd.","cd.."],[".c","cl","cc","cd",".d"]],
+    m=r=>r.map(x=>[...x].reverse().join("")); return [f[0],f[1],f[2],m(f[1]),m(f[0]),m(f[1]),f[2],f[1]]; })(), ATM_FORCE=/[?&]night\b/.test(location.search);
 const atm={t0:performance.now(),last:0,dust:[],pet:[],tw:{},fog:[],on:false,key:null};
 const atmRnd=(a,b)=>a+Math.random()*(b-a);
 function atmNight(){ return ATM_FORCE||$("scene").classList.contains("t-night"); }
 function atmFit(cv){ const d=Math.min(2,devicePixelRatio||1), w=Math.round(cv.clientWidth*d), h=Math.round(cv.clientHeight*d); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;} return d; }
 function atmSeed(A,W){
-  atm.dust=Array.from({length:70},()=>({x:atmRnd(0,W),y:atmRnd(80,760),vx:atmRnd(-6,6),vy:atmRnd(-9,-2),p:atmRnd(0,6.3)}));
+  atm.dust=Array.from({length:70},()=>({x:atmRnd(0,W),y:atmRnd(80,760),vx:atmRnd(-6,6),vy:atmRnd(-9,-2),p:atmRnd(0,6.3),k:Math.random()<.65?0:1}));
   atm.pet=A.petals?Array.from({length:A.petals.n},()=>atmPetal(A.petals,true)):[];
-  atm.tw={}; (A.twinkle||[]).forEach(([x0,x1,y0,y1,n],j)=>{ atm.tw[j]=Array.from({length:n},()=>({x:atmRnd(x0,x1),y:atmRnd(y0,y1),p:atmRnd(0,6.3),f:atmRnd(.6,1.6),c:Math.random()<.7?"255,214,150":"200,220,255"})); });
   atm.fog=Array.from({length:6},(_,i)=>({x:atmRnd(0,W),y:atmRnd(A.fog[0],A.fog[1]),w:atmRnd(380,700),h:atmRnd(40,80),v:atmRnd(6,16)*(i%2?1:-1),a:atmRnd(.05,.1)}));
 }
 function atmPetal(P,anywhere){ return {x:atmRnd(P.x0,P.x1),y:anywhere?atmRnd(P.y0,760):atmRnd(P.y0,P.y1),vx:atmRnd(-34,-14),vy:atmRnd(14,30),p:atmRnd(0,6.3),c:P.cols[Math.random()*P.cols.length|0],life:0}; }
+/* draw a tiny pixel picture: rows of letters, each letter a colour from pal ("." = empty), one letter = ATM_U world px */
+function atmSprite(ctx,rows,wx,wy,X,Y,s,pal){
+  const U=ATM_U, x0=Math.round(wx/U)*U-rows[0].length*U/2, y0=Math.round(wy/U)*U-rows.length*U/2;
+  rows.forEach((r,j)=>{ for(let i=0;i<r.length;i++){ const c=pal[r[i]]; if(!c)continue;
+    const sx=Math.round(X(x0+i*U)), sy=Math.round(Y(y0+j*U)); ctx.fillStyle=c; ctx.fillRect(sx,sy,Math.max(1,Math.round(X(x0+(i+1)*U))-sx),Math.max(1,Math.round(Y(y0+(j+1)*U))-sy)); } });
+}
 function atmFlick(L,i,t){
   let f=.93+.05*Math.sin(t*6.1+i*2.3)+.03*Math.sin(t*15.7+i*5.1);
   if(L.faulty){ const m=(t*1000)%4700; if(m<90||(m>180&&m<240))f*=.25; else if(m>=90&&m<=180)f*=.8; }
@@ -3038,21 +3045,18 @@ function atmFrame(now){
     g.fillStyle=lg; g.fillRect(X(L.x)-R1,Y(L.y)-R1,2*R1,2*R1);
     g.fillStyle=`rgba(255,246,222,${.95*f})`; g.fillRect(X(px(L.x)-ATM_B),Y(px(L.y)-ATM_B),2*B,2*B); });
   const near=(x,y)=>{ let m=0; lit.forEach(l=>{ const q=1-Math.hypot(x-l.x,y-l.y)/(l.r*1.6); if(q>0)m=Math.max(m,q*l.f); }); return m; };
-  /* far-off windows and harbour lights */
-  Object.values(atm.tw).forEach(list=>list.forEach(p=>{ if(p.x<vx0||p.x>vx1)return; const al=.35+.4*Math.sin(t*p.f+p.p)**2;
-    g.fillStyle=`rgba(${p.c},${al})`; g.fillRect(X(px(p.x)),Y(px(p.y)),B,B); }));
   /* dust: drifts in the air, shows where light catches it */
   atm.dust.forEach(p=>{ p.x+=(p.vx+Math.sin(t*.7+p.p)*4)*dt; p.y+=p.vy*dt; if(p.y<60){p.y=780;p.x=atmRnd(vx0,vx1);} if(p.x<vx0-200||p.x>vx1+200){p.x=atmRnd(vx0,vx1);}
     const n=near(p.x,p.y); const al=.05+.8*n; if(al<.08)return;
-    g.fillStyle=`rgba(255,226,180,${al})`; g.fillRect(X(px(p.x)),Y(px(p.y)),B,B); });
+    atmSprite(g,ATM_DUST[p.k],p.x,p.y,X,Y,s,{a:`rgba(255,214,160,${al*.55})`,A:`rgba(255,240,205,${al})`}); });
   /* petals blown off the flower stand */
   const P=A.petals;
   if(P) atm.pet.forEach((p,i)=>{ const gust=1+.9*Math.max(0,Math.sin(t*.45))**3;
     p.x+=(p.vx*gust+Math.sin(t*2+p.p)*10)*dt; p.y+=(p.vy+Math.cos(t*2.6+p.p)*12)*dt; p.life+=dt;
     if(p.y>790||p.x<P.x0-700) atm.pet[i]=atmPetal(P,false);
     if(p.x<vx0||p.x>vx1)return;
-    const flip=Math.sin(t*5+p.p)>0, w=flip?3:2, h=flip?2:3, al=Math.min(1,p.life*2)*.9, n=near(p.x,p.y);
-    a.globalAlpha=al*(.55+.45*Math.min(1,n*2)); a.fillStyle=p.c; a.fillRect(X(px(p.x)),Y(px(p.y)),w*B,h*B); a.globalAlpha=1; });
+    const fr=ATM_PET[Math.floor((t*3.2+p.p*1.3)%ATM_PET.length)], al=Math.min(1,p.life*2)*.9, n=near(p.x,p.y);
+    a.globalAlpha=al*(.6+.4*Math.min(1,n*2)); atmSprite(a,fr,p.x,p.y,X,Y,s,{c:p.c[0],d:p.c[1],l:p.c[2]}); a.globalAlpha=1; });
 }
 requestAnimationFrame(atmFrame);
 function setTint(t){ const sc=$("scene"); sc.classList.remove("t-night","t-off","t-dusk"); if(t)sc.classList.add("t-"+t); }
