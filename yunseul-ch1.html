@@ -3027,9 +3027,10 @@ function atmFrame(now){
   const lamps=A.lamps(), lit=[];
   lamps.forEach((L,i)=>{ if(L.x+L.r*2<vx0||L.x-L.r*2>vx1)return;
     const f=atmFlick(L,i,t)*(L.k||1), [r,gg,b]=L.c; lit.push({x:L.x,y:L.y,r:L.r,f,c:L.c});
-    if(L.win){ const [x0,y0,x1,y1]=L.win; g.fillStyle=`rgba(${r},${gg},${b},${.28*f})`; g.fillRect(X(x0),Y(y0),(x1-x0)*s,(y1-y0)*s); }
+    if(L.win){ const [x0,y0,x1,y1]=L.win, wg=g.createLinearGradient(0,Y(y0),0,Y(y1)); wg.addColorStop(0,`rgba(${r},${gg},${b},${.34*f})`); wg.addColorStop(1,`rgba(${r},${gg},${b},${.1*f})`);
+      g.save(); g.filter=`blur(${Math.round(6*s)}px)`; g.fillStyle=wg; g.fillRect(X(x0),Y(y0),(x1-x0)*s,(y1-y0)*s); g.restore(); }
     if(L.spill){ const [x0,x1,yb,al]=L.spill, sp=g.createLinearGradient(0,Y(yb),0,Y(800)); sp.addColorStop(0,`rgba(${r},${gg},${b},${al*f})`); sp.addColorStop(1,`rgba(${r},${gg},${b},0)`);
-      g.fillStyle=sp; g.beginPath(); g.moveTo(X(x0),Y(yb)); g.lineTo(X(x1),Y(yb)); g.lineTo(X(x1+(x1-x0)*.25),Y(800)); g.lineTo(X(x0-(x1-x0)*.25),Y(800)); g.closePath(); g.fill(); }
+      g.save(); g.filter=`blur(${Math.round(28*s)}px)`; g.fillStyle=sp; g.beginPath(); g.moveTo(X(x0+20),Y(yb)); g.lineTo(X(x1-20),Y(yb)); g.lineTo(X(x1+(x1-x0)*.2),Y(800)); g.lineTo(X(x0-(x1-x0)*.2),Y(800)); g.closePath(); g.fill(); g.restore(); }
     if(L.pool){ const [px0,py,rx,ry]=L.pool; g.save(); g.translate(X(px0),Y(py)); g.scale(1,ry/rx); const pr=rx*s, pg=g.createRadialGradient(0,0,0,0,0,pr);
       pg.addColorStop(0,`rgba(${r},${gg},${b},${.32*f})`); pg.addColorStop(1,`rgba(${r},${gg},${b},0)`); g.fillStyle=pg; g.fillRect(-pr,-pr,2*pr,2*pr); g.restore(); }
     const R1=L.r*s, lg=g.createRadialGradient(X(L.x),Y(L.y),0,X(L.x),Y(L.y),R1);
